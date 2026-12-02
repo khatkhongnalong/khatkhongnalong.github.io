@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คัดของน่าลอง</title>
+<meta name="description" content="เจอของน่าสนใจ คัดมาให้ดูก่อนซื้อ · รวมลิงก์สินค้าจากคลิป">
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#FF9800; --orange-dark:#E68900; --cream:#FFF5E8; --black:#292929; --white:#FFFFFF;
+    --muted:#6b6259; --line:#f0dcc2;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--cream);color:var(--black);font-family:"Kanit",system-ui,sans-serif;line-height:1.5;-webkit-text-size-adjust:100%}
+  .wrap{max-width:480px;margin:0 auto;padding:28px 16px 40px}
+  header{text-align:center}
+  .logo{width:96px;height:96px;border-radius:50%;border:3px solid var(--white);box-shadow:0 2px 10px rgba(0,0,0,.08);display:block;margin:0 auto 10px}
+  h1{font-size:24px;font-weight:600;margin:0}
+  .handle{color:var(--muted);font-size:14px;margin:2px 0 6px}
+  .slogan{font-size:15px;margin:0}
+  .disclose{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--muted);margin:18px 0 16px}
+  .disclose b{color:var(--black);font-weight:500}
+  .search{display:flex;gap:8px;margin-bottom:12px}
+  .search input{flex:1;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--black)}
+  .search input:focus{outline:2px solid var(--orange);border-color:transparent}
+  h2{font-size:16px;font-weight:600;margin:20px 0 10px}
+  .list{display:flex;flex-direction:column;gap:10px}
+  .card{background:var(--white);border-radius:14px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  .top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .code{background:var(--black);color:var(--white);font-size:12px;font-weight:500;border-radius:6px;padding:1px 7px;letter-spacing:.5px}
+  .new{background:var(--orange);color:var(--white);font-size:11px;border-radius:6px;padding:1px 6px}
+  .name{font-size:16px;font-weight:500;margin:0 0 4px}
+  .note{font-size:14px;margin:0;color:var(--black)}
+  .warn{font-size:13px;margin:4px 0 0;color:var(--muted)}
+  .btn{display:block;text-align:center;text-decoration:none;background:var(--orange);color:var(--white);font-weight:500;font-size:16px;border-radius:10px;padding:11px 12px;margin-top:10px}
+  .btn:active{background:var(--orange-dark)}
+  .empty{text-align:center;color:var(--muted);font-size:14px;padding:16px 0}
+  .social{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .social a{display:block;text-align:center;text-decoration:none;color:var(--black);background:var(--white);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo" src="logo.png" alt="โลโก้ คัดของน่าลอง" width="96" height="96">
+    <h1>คัดของน่าลอง</h1>
+    <p class="handle">@khatkhongnalong</p>
+    <p class="slogan">เจอของน่าสนใจ คัดมาให้ดูก่อนซื้อ</p>
+  </header>
+
+  <div class="disclose"><b>เปิดเผยข้อมูล:</b> ลิงก์สินค้าในหน้านี้เป็นลิงก์ Shopee Affiliate ผู้ทำคลิปอาจได้รับค่าคอมมิชชันเมื่อมีการสั่งซื้อ โดยราคาที่คุณจ่ายไม่เปลี่ยน · ราคาและโปรโมชันดูล่าสุดที่หน้า Shopee</div>
+
+  <div class="search">
+    <input id="q" type="search" inputmode="search" placeholder="พิมพ์รหัสคลิป เช่น N08 หรือชื่อสินค้า" aria-label="ค้นหาสินค้า">
+  </div>
+
+  <h2>ของจากคลิปล่าสุด</h2>
+  <div id="list" class="list"></div>
+
+  <h2>ติดตามช่อง</h2>
+  <div class="social" id="social"></div>
+
+  <footer>© คัดของน่าลอง · ข้อมูลสินค้าสรุปจากหน้าร้านค้า ไม่ใช่รีวิวจากการใช้งานจริง</footer>
+</div>
+
+<script>
+/* ============================================================
+   วิธีเพิ่มสินค้า: ก๊อปบล็อก { ... } 1 ชุด วางบนสุดของรายการ แล้วแก้ค่า
+   code      = รหัสคลิป (ให้ตรงกับที่พูดในคลิป)
+   name      = ชื่อสินค้า (ห้ามใส่ราคา)
+   note      = จุดเด่นสั้น ๆ ตามหน้าสินค้า
+   warn      = ข้อควรรู้ก่อนซื้อ (เว้น "" ได้)
+   url       = ลิงก์ affiliate จาก Shopee Affiliate เท่านั้น
+   show_from = วันที่คลิปออก (YYYY-MM-DD) ก่อนวันนี้ปุ่มจะยังไม่แสดง
+   ลบสินค้าที่หมด/เลิกขาย: ลบบล็อกนั้นทิ้ง
+   ============================================================ */
+const PRODUCTS = [
+  { code:"N12", name:"Rabito สเปรย์ทำความสะอาดผ้า เบาะ โซฟา",
+    note:"ร้านระบุว่าใช้กับเบาะและโซฟาผ้าได้",
+    warn:"อ่านฉลากว่าใช้กับผ้าประเภทไหน และลองจุดเล็กที่มองไม่เห็นก่อน",
+    url:"https://s.shopee.co.th/8fUNLt6aLU", show_from:"2026-12-11" },
+  { code:"N07", name:"GOOJODOQ Power Bank 5000mAh สายในตัว",
+    note:"มีสาย Lightning และหัว Type-C ในตัว ตัวเล็กพกง่าย",
+    warn:"ความจุ 5000mAh ไม่เหมาะกับคนที่ต้องชาร์จหลายรอบต่อวัน",
+    url:"https://s.shopee.co.th/7KyzlPqChV", show_from:"2026-12-10" },
+  { code:"N02", name:"SJ ไม้ถูพื้นถังปั่น ผ้าม็อบ 5 ผืน",
+    note:"ถังปั่นแทนการบิดผ้า มีผ้าม็อบ 5 ผืนไว้สลับ",
+    warn:"เช็กขนาดถังกับพื้นที่เก็บในบ้านก่อนสั่ง",
+    url:"https://s.shopee.co.th/W8fcpd1ZE", show_from:"2026-12-09" },
+  { code:"N10", name:"Magiclean Kitchen โฟมสเปรย์ 400 มล.",
+    note:"สเปรย์แบบโฟม ทำมาสำหรับงานครัว",
+    warn:"อ่านฉลากก่อนว่าใช้กับวัสดุไหนได้บ้าง",
+    url:"https://s.shopee.co.th/5VXLZzGOlX", show_from:"2026-12-08" },
+  { code:"N08", name:"JUSTMATE โฟมทำความสะอาดในรถยนต์ 300 มล.",
+    note:"มีหัวแปรงในตัว ใช้กับเบาะผ้า คอนโซล พรมในรถ",
+    warn:"เป็นกระป๋องสเปรย์ ไม่ควรทิ้งไว้ในรถที่จอดกลางแดด",
+    url:"https://s.shopee.co.th/40iXnC6Lh4", show_from:"2026-12-02" },
+];
+
+/* ลิงก์ช่อง: ถ้ายังไม่มี ให้ใส่ "" แล้วปุ่มจะซ่อนเอง */
+const SOCIAL = [
+  { label:"TikTok",    url:"https://www.tiktok.com/@khatkhongnalong" },
+  { label:"YouTube",   url:"https://www.youtube.com/@khatkhongnalong" },
+  { label:"Instagram", url:"https://www.instagram.com/khatkhongnalong/" },
+  { label:"Facebook",  url:"" },
+];
+
+/* ---------- ส่วนแสดงผล (ไม่ต้องแก้) ---------- */
+function todayBKK(){
+  return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Bangkok"}).format(new Date());
+}
+const today = todayBKK();
+const live = PRODUCTS.filter(p => p.url && p.show_from <= today);
+const newest = live.length ? live.map(p=>p.show_from).sort().pop() : "";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function render(q){
+  const k = (q||"").trim().toLowerCase();
+  const rows = live.filter(p => !k || p.code.toLowerCase().includes(k) || p.name.toLowerCase().includes(k));
+  const el = document.getElementById("list");
+  if(!rows.length){ el.innerHTML = '<div class="empty">'+(live.length?"ไม่พบสินค้าที่ค้นหา ลองพิมพ์รหัสคลิปอีกครั้ง":"เร็ว ๆ นี้")+'</div>'; return; }
+  el.innerHTML = rows.map(p => `
+    <article class="card" id="${esc(p.code)}">
+      <div class="top"><span class="code">${esc(p.code)}</span>${p.show_from===newest?'<span class="new">ใหม่</span>':''}</div>
+      <p class="name">${esc(p.name)}</p>
+      ${p.note?`<p class="note">${esc(p.note)}</p>`:""}
+      ${p.warn?`<p class="warn">ข้อควรรู้: ${esc(p.warn)}</p>`:""}
+      <a class="btn" href="${esc(p.url)}" target="_blank" rel="nofollow sponsored noopener">ดูราคาล่าสุดใน Shopee</a>
+    </article>`).join("");
+}
+document.getElementById("q").addEventListener("input", e => render(e.target.value));
+const hash = decodeURIComponent(location.hash.slice(1));
+if(hash){ document.getElementById("q").value = hash; }
+render(hash);
+
+document.getElementById("social").innerHTML = SOCIAL.filter(s=>s.url)
+  .map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>`).join("");
+</script>
+</body>
+</html>
