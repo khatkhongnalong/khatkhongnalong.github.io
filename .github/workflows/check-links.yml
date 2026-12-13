@@ -1,0 +1,19 @@
+name: ตรวจลิงก์เสีย
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [index.html, tools/check_links.py, .github/workflows/check-links.yml]
+  schedule:
+    - cron: "0 1 * * 1"   # ทุกวันจันทร์ 08:00 เวลาไทย
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ตรวจลิงก์ใน index.html
+        run: python3 tools/check_links.py index.html
