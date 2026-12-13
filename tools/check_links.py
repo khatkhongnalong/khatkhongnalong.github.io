@@ -42,7 +42,7 @@ def check(url):
     if code in (301, 302, 303, 307, 308):
         if re.match(r"https://([a-z0-9-]+\.)*shopee\.co\.th(/|$)", loc):
             m = ID_RE.search(loc)
-            ids = f"shop {m.group(1)} · item {m.group(2)}" if m else "ไปหน้า Shopee"
+            ids = f"shop {m.group(1)} · item {m.group(2)}" if m else loc.split("?")[0][:80]
             return "ok", f"{code} → {ids}"
         return "broken", f"{code} → ปลายทางไม่ใช่ Shopee: {loc[:80]}"
     if code in (403, 429):
