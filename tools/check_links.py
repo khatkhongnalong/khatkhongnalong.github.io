@@ -15,7 +15,7 @@ import urllib.error
 import urllib.request
 
 ITEM_RE = re.compile(r'code:"(N\d+)".*?url:"([^"]*)"', re.S)
-ID_RE = re.compile(r"(?:product/|-i\.)(\d+)[/.](\d+)")
+ID_RE = re.compile(r"(?:product/|opaanlp/|-i\.)(\d+)[/.](\d+)")
 UA = "khatkhongnalong-link-check/1.0"
 
 
