@@ -43,8 +43,9 @@
   .btn{display:flex;align-items:center;justify-content:center;gap:8px}
   .btn svg{width:20px;height:20px;flex:none}
   .empty{text-align:center;color:var(--muted);font-size:14px;padding:16px 0}
-  .social{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .social a{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--black);background:var(--white);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;font-weight:500}
+  .social{display:flex;justify-content:center;gap:12px;margin:12px 0 0}
+  .social a{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:var(--white);border:1px solid var(--line);text-decoration:none}
+  .social a:active{background:var(--cream)}
   .social svg{width:20px;height:20px;flex:none}
   footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
 </style>
@@ -56,6 +57,7 @@
     <h1>คัดของน่าลอง</h1>
     <p class="handle">@khatkhongnalong</p>
     <p class="slogan">เจอของน่าสนใจ คัดมาให้ดูก่อนซื้อ</p>
+    <nav class="social" id="social" aria-label="ติดตามช่อง"></nav>
   </header>
 
   <div class="disclose"><b>เปิดเผยข้อมูล:</b> ลิงก์สินค้าในหน้านี้เป็นลิงก์ Shopee Affiliate ผู้ทำคลิปอาจได้รับค่าคอมมิชชันเมื่อมีการสั่งซื้อ โดยราคาที่คุณจ่ายไม่เปลี่ยน · ราคาและโปรโมชันดูล่าสุดที่หน้า Shopee</div>
@@ -66,9 +68,6 @@
 
   <h2>ของจากคลิปล่าสุด</h2>
   <div id="list" class="list"></div>
-
-  <h2>ติดตามช่อง</h2>
-  <div class="social" id="social"></div>
 
   <footer>© คัดของน่าลอง · ข้อมูลสินค้าสรุปจากหน้าร้านค้า ไม่ใช่รีวิวจากการใช้งานจริง</footer>
 </div>
@@ -168,7 +167,7 @@ render(hash);
 
 document.getElementById("social").innerHTML = SOCIAL.filter(s=>s.url)
   .map(s=>{ const i=ICONS[s.icon]; const svg=i?`<svg viewBox="0 0 24 24" aria-hidden="true" fill="${i.color}"><path d="${i.d}"/></svg>`:"";
-    return `<a href="${esc(s.url)}" target="_blank" rel="noopener">${svg}${esc(s.label)}</a>`; }).join("");
+    return `<a href="${esc(s.url)}" target="_blank" rel="noopener" aria-label="${esc(s.label)}" title="${esc(s.label)}">${svg}</a>`; }).join("");
 </script>
 </body>
 </html>
