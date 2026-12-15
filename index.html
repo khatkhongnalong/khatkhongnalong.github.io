@@ -32,6 +32,10 @@
   h2{font-size:16px;font-weight:600;margin:20px 0 10px}
   .list{display:flex;flex-direction:column;gap:10px}
   .card{background:var(--white);border-radius:14px;padding:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  .row{display:flex;gap:12px;align-items:flex-start}
+  .info{flex:1;min-width:0}
+  .thumb{flex:none;width:88px;height:88px;object-fit:contain;background:var(--white);border:1px solid var(--line);border-radius:10px}
+  .updated{text-align:center;color:var(--muted);font-size:12px;margin:-6px 0 12px}
   .top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
   .code{background:var(--black);color:var(--white);font-size:12px;font-weight:500;border-radius:6px;padding:1px 7px;letter-spacing:.5px}
   .new{background:var(--orange);color:var(--white);font-size:11px;border-radius:6px;padding:1px 6px}
@@ -67,6 +71,7 @@
   </div>
 
   <h2>ของจากคลิปล่าสุด</h2>
+  <p class="updated" id="updated"></p>
   <div id="list" class="list"></div>
 
   <footer>© คัดของน่าลอง · ข้อมูลสินค้าสรุปจากหน้าร้านค้า ไม่ใช่รีวิวจากการใช้งานจริง</footer>
@@ -80,73 +85,92 @@
    note      = จุดเด่นสั้น ๆ ตามหน้าสินค้า
    warn      = ข้อควรรู้ก่อนซื้อ (เว้น "" ได้)
    url       = ลิงก์ affiliate จาก Shopee Affiliate เท่านั้น
+   img       = รูปเล็กข้างการ์ด img/<รหัส>.jpg (รูปหน้าร้านเต็มใบตัวเดียวกับในคลิป ย่อทั้งภาพ ไม่ครอป ไม่มีคน/มือ · เว้นได้)
    show_from = วันที่คลิปออก (YYYY-MM-DD) ก่อนวันนี้ปุ่มจะยังไม่แสดง
    ลบสินค้าที่หมด/เลิกขาย: ลบบล็อกนั้นทิ้ง
+   UPDATED   = เวลาที่แก้หน้านี้ล่าสุด (เวลาไทย) แก้ทุกครั้งที่แก้รายการ · ระบบ clip_factory อัปเดตให้เอง
    ============================================================ */
+const UPDATED = "2026-12-16T01:32:00+07:00";
 const PRODUCTS = [
   { code:"N25", name:"Scotch กระเช้า PB เพียวเร่ เบอร์รี่ 40 มล. x10 ขวด",
     note:"กระเช้ามีโบว์ 1 ใบ มี 10 ขวด ขวดละ 40 มล. รสเบอร์รี่ มีเลข อย.",
     warn:"เป็นเครื่องดื่ม ไม่ใช่ยา อ่านฉลากก่อนดื่ม",
+    img:"img/N25.jpg",
     url:"https://s.shopee.co.th/60Tu8ZzLC2", show_from:"2026-12-23" },
   { code:"N19", name:"Royal Canin Kitten อาหารเม็ดลูกแมว 400 ก.",
     note:"สำหรับลูกแมว 4–12 เดือน เม็ดออกแบบให้เหมาะกับปากเล็ก ไม่ใส่สีและกลิ่นสังเคราะห์",
     warn:"ค่อย ๆ เปลี่ยนอาหารภายใน 7 วันตามวิธีบนถุง และครบ 12 เดือนเปลี่ยนเป็นสูตรแมวโต",
+    img:"img/N19.jpg",
     url:"https://s.shopee.co.th/qlnyVhFHw", show_from:"2026-12-22" },
   { code:"N06", name:"GOOJODOQ พัดลมมือถือมินิ GFS007",
     note:"ถือก็ได้ ตั้งโต๊ะก็ได้ ปรับความเร็ว 100 ระดับ มีจอ LED บอกความเร็วและแบต มีสายคล้องคอ",
     warn:"หน้าร้านมีหลายรุ่นและหลายขนาดแบต เลือกให้ตรงก่อนสั่ง",
+    img:"img/N06.jpg",
     url:"https://s.shopee.co.th/1qeLA0P1qq", show_from:"2026-12-21" },
   { code:"N18", name:"Kasty ทรายแมวเต้าหู้ 20 ลิตร",
     note:"ทำจากเต้าหู้ผสมใยถั่วลันเตา ฉลากระบุจับตัวเป็นก้อนใน 3 วินาที เม็ดเล็ก 1.5 มม. มีหลายกลิ่น",
     warn:"เก็บทรายแล้วล้างมือทุกครั้ง (ตามวิธีใช้บนฉลาก) และเลือกกลิ่นให้ถูกก่อนสั่ง",
+    img:"img/N18.jpg",
     url:"https://s.shopee.co.th/5LEDK7fmZ7", show_from:"2026-12-20" },
   { code:"N09", name:"LamPure ผ้าเปียกถูพื้น 2 แพ็ค + ไม้ม็อบ",
     note:"หนีบผ้าเข้าหัวม็อบ ถูเสร็จทิ้งได้ ไม่ต้องล้าง ไม้ยาว 117 ซม. ผ้า 30×20 ซม. กลิ่นส้ม",
     warn:"ผ้าแพ็คละ 20 แผ่น หน้าร้านมีตัวเลือก 4 แพ็คแบบไม่มีไม้ด้วย เลือกให้ตรงก่อนสั่ง",
+    img:"img/N09.jpg",
     url:"https://s.shopee.co.th/1CZQNzWYz", show_from:"2026-12-19" },
   { code:"N17", name:"HOCO ที่ยึดมือถือแม่เหล็กติดรถ H86/H87/H105",
     note:"แม่เหล็ก N52 วางมือถือด้วยมือเดียว รองรับมือถือ 4.5–7 นิ้ว (H86/H87)",
     warn:"ติดได้เฉพาะพื้นผิวเรียบ และแต่ละรุ่นสเปกต่างกัน เลือกรุ่นให้ตรงก่อนสั่ง",
+    img:"img/N17.jpg",
     url:"https://s.shopee.co.th/AUwJShSVAC", show_from:"2026-12-18" },
   { code:"N11", name:"Kiss Aimy ทิชชู่เปียกเช็ดครัว 80 แผ่น",
     note:"ใช้แล้วทิ้ง ไม่ต้องล้างผ้า แผ่น 23×22 ซม. ฝาพับ กลิ่นเลมอน",
     warn:"ฉลากระบุว่าแผ่นไม่ละลายน้ำ และควรเก็บให้พ้นมือเด็ก",
+    img:"img/N11.jpg",
     url:"https://s.shopee.co.th/1qeDcNc2DQ", show_from:"2026-12-17" },
   { code:"N01", name:"BOOMJOY แปรงขัดกระเบื้องด้ามยาว 2in1",
     note:"ด้ามยืด 106–126 ซม. หัวหมุน 180 องศา สลับหัวแปรงกับแผ่นใยขัดสามเหลี่ยมได้",
     warn:"ในชุดมีหัวแปรง 1 อัน และแผ่นใยขัด 1 แผ่น",
+    img:"img/N01.jpg",
     url:"https://s.shopee.co.th/BVzd2FdWU", show_from:"2026-12-16" },
   { code:"N15", name:"REMAX Power Bank W1501 15000mAh ปลั๊กในตัว",
     note:"ขาปลั๊กไฟพับได้ในตัว มีสายชาร์จในตัว Lightning และ Type-C",
     warn:"ร้านแจ้งว่ามีโหมดชาร์จถึง 80% เป็นปกติของรุ่นนี้ และไม่ควรใช้งานระหว่างชาร์จเพราะเครื่องจะร้อน",
+    img:"img/N15.jpg",
     url:"https://s.shopee.co.th/1W1WdBYmKw", show_from:"2026-12-15" },
   { code:"N05", name:"Deli ปลั๊กไฟ ปลั๊กพ่วง มอก.",
     note:"ร้านระบุว่ามีวงจรตัดไฟเมื่อใช้ไฟเกิน มีสายกราวด์ เลือกสาย 3 หรือ 5 เมตร",
     warn:"ใช้ไฟรวมไม่เกิน 2300W / 10A และหน้าร้านมีหลายรุ่น เช็กรุ่นก่อนสั่ง",
+    img:"img/N05.jpg",
     url:"https://s.shopee.co.th/1W1WdAeL2o", show_from:"2026-12-14" },
   { code:"N16", name:"มินิครัวซองต์ 30g ร้านครัวซองต์ ครัวใจ",
     note:"ครัวซองต์ขนาดมินิ 30 กรัม มีแบบแพ็ก 16 และ 32 ชิ้น",
     warn:"เป็นพรีออเดอร์ รอส่งหลายวัน และต้องอบก่อนกิน",
+    img:"img/N16.jpg",
     url:"https://s.shopee.co.th/3Vmb0p2C25", show_from:"2026-12-12" },
   { code:"N12", name:"Rabito สเปรย์ทำความสะอาดผ้า เบาะ โซฟา",
     note:"ร้านระบุว่าใช้กับเบาะและโซฟาผ้าได้",
     warn:"อ่านฉลากว่าใช้กับผ้าประเภทไหน และลองจุดเล็กที่มองไม่เห็นก่อน",
+    img:"img/N12.jpg",
     url:"https://s.shopee.co.th/9pgeYRUnFc", show_from:"2026-12-11" },
   { code:"N07", name:"GOOJODOQ Power Bank 5000mAh สายในตัว",
     note:"มีสาย Lightning และหัว Type-C ในตัว ตัวเล็กพกง่าย",
     warn:"ความจุ 5000mAh ไม่เหมาะกับคนที่ต้องชาร์จหลายรอบต่อวัน",
+    img:"img/N07.jpg",
     url:"https://s.shopee.co.th/2BHDQK49Li", show_from:"2026-12-10" },
   { code:"N02", name:"SJ ไม้ถูพื้นถังปั่น ผ้าม็อบ 5 ผืน",
     note:"ถังปั่นแทนการบิดผ้า มีผ้าม็อบ 5 ผืนไว้สลับ",
     warn:"เช็กขนาดถังกับพื้นที่เก็บในบ้านก่อนสั่ง",
+    img:"img/N02.jpg",
     url:"https://s.shopee.co.th/6AnMBdyfPg", show_from:"2026-12-09" },
   { code:"N10", name:"Magiclean Kitchen โฟมสเปรย์ 400 มล.",
     note:"สเปรย์แบบโฟม ทำมาสำหรับงานครัว",
     warn:"อ่านฉลากก่อนว่าใช้กับวัสดุไหนได้บ้าง",
+    img:"img/N10.jpg",
     url:"https://s.shopee.co.th/3Vmb0idOSI", show_from:"2026-12-08" },
   { code:"N08", name:"JUSTMATE โฟมทำความสะอาดในรถยนต์ 300 มล.",
     note:"มีหัวแปรงในตัว ใช้กับเบาะผ้า คอนโซล พรมในรถ",
     warn:"เป็นกระป๋องสเปรย์ ไม่ควรทิ้งไว้ในรถที่จอดกลางแดด",
+    img:"img/N08.jpg",
     url:"https://s.shopee.co.th/907XYdIu3C", show_from:"2026-12-02" },
 ];
 
@@ -181,13 +205,27 @@ function render(q){
   if(!rows.length){ el.innerHTML = '<div class="empty">'+(live.length?"ไม่พบสินค้าที่ค้นหา ลองพิมพ์รหัสคลิปอีกครั้ง":"เร็ว ๆ นี้")+'</div>'; return; }
   el.innerHTML = rows.map(p => `
     <article class="card" id="${esc(p.code)}">
+      <div class="row">
+      ${p.img?`<img class="thumb" src="${esc(p.img)}" alt="${esc(p.name)}" width="88" height="88" loading="lazy" decoding="async">`:""}
+      <div class="info">
       <div class="top"><span class="code">${esc(p.code)}</span>${p.show_from===newest?'<span class="new">ใหม่</span>':''}</div>
       <p class="name">${esc(p.name)}</p>
       ${p.note?`<p class="note">${esc(p.note)}</p>`:""}
       ${p.warn?`<p class="warn">ข้อควรรู้: ${esc(p.warn)}</p>`:""}
+      </div>
+      </div>
       <a class="btn" href="${esc(p.url)}" target="_blank" rel="nofollow sponsored noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21 7H6"/></svg>ดูราคาล่าสุดใน Shopee</a>
     </article>`).join("");
 }
+/* อัปเดตล่าสุด = เวลาแก้หน้าล่าสุด หรือเวลาที่สินค้าใหม่ขึ้น (00:00 ของ show_from) แล้วแต่อันไหนหลังกว่า · แสดงเวลาไทย */
+(function(){
+  const t = [Date.parse(UPDATED)];
+  if(newest) t.push(Date.parse(newest+"T00:00:00+07:00"));
+  const d = new Date(Math.max(...t.filter(x=>!isNaN(x))));
+  if(isNaN(d)) return;
+  const f = new Intl.DateTimeFormat("th-TH",{timeZone:"Asia/Bangkok",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false});
+  document.getElementById("updated").textContent = "อัปเดตล่าสุด " + f.format(d) + " น. (เวลาไทย)";
+})();
 document.getElementById("q").addEventListener("input", e => render(e.target.value));
 const hash = decodeURIComponent(location.hash.slice(1));
 if(hash){ document.getElementById("q").value = hash; }
