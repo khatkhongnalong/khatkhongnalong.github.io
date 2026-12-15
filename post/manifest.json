@@ -1,0 +1,10 @@
+{
+  "name": "ศูนย์ลงคลิป · คัดของน่าลอง",
+  "short_name": "ลงคลิป",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF5E8",
+  "theme_color": "#FF9800",
+  "icons": [{"src": "../logo.png", "sizes": "240x240", "type": "image/png"}]
+}
