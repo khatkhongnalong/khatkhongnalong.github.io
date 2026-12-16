@@ -303,7 +303,7 @@
       : `<div class="plink"><div class="fl">ลิงก์โพสต์ ${esc(p.name)} (วางแล้วกดบันทึก = ติ๊กลงแล้ว)</div>
           <div class="in"><input type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…" value="${esc(mine)}" data-url="${key}"><button class="save" data-saveurl="${key}">บันทึก</button></div>
           ${mine ? `<a class="open" href="${esc(mine)}" target="_blank" rel="noopener">${SVG_LINK}เปิดโพสต์</a>` : ""}
-          ${local ? `<button class="tgsend" data-tg="${key}">${SVG_TG}คัดลอกคำสั่ง + เปิด Telegram</button><p class="sm">วางในแชทบอทแล้วส่ง → ทุกเครื่องติ๊กให้ในไม่กี่นาที–1 ชม.</p>` : ""}</div>`;
+          ${local ? `<button class="tgsend" data-tg="${key}">${SVG_TG}คัดลอกคำสั่ง + เปิด Telegram</button><p class="sm">วางในแชทบอทแล้วส่ง → ทุกเครื่องติ๊กภายในราว 30 นาที (บอทอ่านช่วง 08:37–23:37)</p>` : ""}</div>`;
     const sub = done ? (p.auto ? (manual ? "ลงแล้ว · บันทึกทุกเครื่อง" : "ระบบโพสต์ให้แล้ว") : mine ? "ลงแล้ว · มีลิงก์" : "ลงแล้ว") : p.fields.map(f => f.label).join(" · ");
     return `<div class="plat${done?" done":""}${open?" open":""}" data-plat="${key}">
       <button class="plat-h" data-toggle="${key}">
